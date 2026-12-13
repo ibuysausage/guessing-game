@@ -1,4 +1,6 @@
 // TODO: make replay text look better
+// TODO: make text align not be restricted to Prompt.width & Prompt.x like if
+// needed another text not prompt. thats why its TExt struct not prompt struct
 
 #include "functions.h"
 #include "raylib.h"
