@@ -6,7 +6,7 @@
 struct Text
 {
   int x, y, fsize, width;
-  char *promptText;
+  const char *promptText;
   Color promptColor;
 };
 
@@ -15,6 +15,6 @@ extern struct Text Prompt;
 int randNum(unsigned int min, unsigned int max);
 
 // Sets text width and x so that it aligns when drawn
-void textAlign(char *text);
+void textAlign(const char *text);
 
 #endif
