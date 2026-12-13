@@ -1,3 +1,5 @@
+// TODO: make replay text look better
+
 #include "functions.h"
 #include "raylib.h"
 #include <iso646.h>
@@ -11,13 +13,6 @@
 void reset(int screenWidth, unsigned short int *num);
 void draw(void);
 
-struct Text
-{
-  int x, y, fsize, width;
-  char *promptText;
-  Color promptColor;
-} Prompt;
-
 unsigned short int guess = 0;
 unsigned int attemps = 0;
 unsigned int attemptLow = UINT_MAX;
@@ -27,6 +22,7 @@ int screenHeight = 500;
 char input[MAX_LETTER_COUNT + 1] = "\0";
 bool mouseOnText = false;
 Rectangle inputBox;
+struct Text Prompt;
 
 int main(void)
 {
@@ -104,18 +100,15 @@ int main(void)
               Prompt.promptText = "Guess!";
               Prompt.promptColor = MAGENTA;
             }
-          Prompt.width
-              = MeasureText(TextFormat("%s", Prompt.promptText), Prompt.fsize);
-          Prompt.x = screenWidth / 2 - Prompt.width / 2;
+
+          textAlign(Prompt.promptText);
 
           input[0] = '\0';
           letterCount = 0;
         }
 
       // The if statement only executes changing width & x if enter is pressed
-      Prompt.width
-          = MeasureText(TextFormat("%s", Prompt.promptText), Prompt.fsize);
-      Prompt.x = screenWidth / 2 - Prompt.width / 2;
+      textAlign(Prompt.promptText);
 
       // 2/4 of screen or smth.
       inputBox = (Rectangle){ screenWidth / 2.0f - screenWidth / 4.0f, 370,
@@ -178,9 +171,7 @@ void draw(void)
       DrawText(attemptText, attemptX, Prompt.y + 50, Prompt.fsize, WHITE);
       DrawText(attemptHigh, attemptHighX, Prompt.y + 100, Prompt.fsize, WHITE);
 
-      Prompt.width = MeasureText("Replay?", Prompt.fsize);
-      Prompt.x = screenWidth / 2 - Prompt.width / 2;
-
+      textAlign("Replay?");
       DrawText("Replay?", Prompt.x, inputBox.y, Prompt.fsize, BLUE);
     }
 
