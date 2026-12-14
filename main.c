@@ -23,6 +23,7 @@ int screenWidth = 500;
 int screenHeight = 500;
 char input[MAX_LETTER_COUNT + 1] = "\0";
 bool mouseOnText = false;
+bool win = false;
 Rectangle inputBox;
 struct Text Prompt;
 
@@ -92,6 +93,7 @@ int main(void)
             {
               Prompt.promptText = "You Win!";
               Prompt.promptColor = GREEN;
+              win = true;
               attemps++;
 
               if(attemps < attemptLow)
@@ -109,7 +111,8 @@ int main(void)
           letterCount = 0;
         }
 
-      // The if statement only executes changing width & x if enter is pressed
+      // x & width are NOT changed if window is resized
+      // Only if ENTER is pressed
       textAlign(Prompt.promptText);
 
       // 2/4 of screen or smth.
@@ -138,6 +141,7 @@ void reset(int screenWidth, unsigned short int *num)
   attemps = 0;
   letterCount = 0;
   mouseOnText = false;
+  win = false;
   Prompt.promptText = "Guess!";
   Prompt.fsize = 45;
   Prompt.width = MeasureText("Guess!", Prompt.fsize);
@@ -159,13 +163,15 @@ void draw(void)
   BeginDrawing();
 
   ClearBackground(BLACK);
-  DrawRectangleRec(inputBox, LIGHTGRAY);
+  if(!win)
+    DrawRectangleRec(inputBox, LIGHTGRAY);
+
   DrawText(input, inputBox.x + 5, inputBox.y + 5, Prompt.fsize, MAGENTA);
 
   DrawText(TextFormat("%s", Prompt.promptText), Prompt.x, Prompt.y,
            Prompt.fsize, Prompt.promptColor);
 
-  if(strcmp(Prompt.promptText, "You Win!") == 0)
+  if(win)
     {
       DrawText(TextFormat("%s", Prompt.promptText), Prompt.x, Prompt.y,
                Prompt.fsize, Prompt.promptColor);
@@ -174,7 +180,11 @@ void draw(void)
       DrawText(attemptHigh, attemptHighX, Prompt.y + 100, Prompt.fsize, WHITE);
 
       textAlign("Replay?");
-      DrawText("Replay?", Prompt.x, inputBox.y, Prompt.fsize, BLUE);
+      if(mouseOnText == true)
+        DrawText("Replay?", Prompt.x, inputBox.y, Prompt.fsize, GOLD);
+      else
+        DrawText("Replay?", Prompt.x, inputBox.y, Prompt.fsize, DARKGRAY);
+      ;
     }
 
   EndDrawing();

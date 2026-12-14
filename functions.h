@@ -12,9 +12,10 @@ struct Text
 
 extern struct Text Prompt;
 
+// Random Number seeded min, max
 int randNum(unsigned int min, unsigned int max);
 
-// Sets text width and x so that it aligns when drawn
+// Sets width & finds x to center text
 void textAlign(const char *text);
 
 #endif
