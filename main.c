@@ -1,4 +1,3 @@
-// TODO: make replay text look better
 // TODO: make text align not be restricted to Prompt.width & Prompt.x like if
 // needed another text not prompt. thats why its TExt struct not prompt struct
 
@@ -25,6 +24,7 @@ char input[MAX_LETTER_COUNT + 1] = "\0";
 bool mouseOnText = false;
 bool win = false;
 Rectangle inputBox;
+Rectangle replayBox;
 struct Text Prompt;
 
 int main(void)
@@ -119,6 +119,10 @@ int main(void)
       inputBox = (Rectangle){ screenWidth / 2.0f - screenWidth / 4.0f, 370,
                               screenWidth * 2.0f / 4.0f, 50 };
 
+      // TODO: make replay box fir width of the text
+      replayBox = (Rectangle){ screenWidth / 2.0f - screenWidth / 4.0f, 370,
+                               screenWidth * 2.0f / 4.0f, 50 };
+
       if(CheckCollisionPointRec(GetMousePosition(), inputBox))
         mouseOnText = true;
       else
@@ -173,6 +177,7 @@ void draw(void)
 
   if(win)
     {
+      DrawRectangleRec(replayBox, LIGHTGRAY);
       DrawText(TextFormat("%s", Prompt.promptText), Prompt.x, Prompt.y,
                Prompt.fsize, Prompt.promptColor);
 
