@@ -12,8 +12,8 @@ int randNum(unsigned int min, unsigned int max)
   return num;
 }
 
-void textAlign(const char *text)
+void textAlign(const char *text, struct Text *t)
 {
-  Prompt.width = MeasureText(text, Prompt.fsize);
-  Prompt.x = screenWidth / 2 - Prompt.width / 2;
+  t->width = MeasureText(text, t->fsize);
+  t->x = screenWidth / 2 - Prompt.width / 2;
 }

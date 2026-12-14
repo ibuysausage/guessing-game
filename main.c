@@ -7,7 +7,6 @@
 #include <limits.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#include <string.h>
 
 #define MAX_LETTER_COUNT 3
 
@@ -26,6 +25,7 @@ bool win = false;
 Rectangle inputBox;
 Rectangle replayBox;
 struct Text Prompt;
+struct Text Replay;
 
 int main(void)
 {
@@ -41,9 +41,16 @@ int main(void)
   Prompt.promptText = "Guess!";
   Prompt.promptColor = MAGENTA;
   Prompt.fsize = 45;
-  Prompt.width = MeasureText("Guess!", Prompt.fsize);
+  Prompt.width = MeasureText(Prompt.promptText, Prompt.fsize);
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
   Prompt.y = 100;
+
+  Replay.promptText = "Replay?";
+  Replay.promptColor = DARKGRAY;
+  Replay.fsize = 45;
+  Replay.width = MeasureText(Replay.promptText, Replay.fsize);
+  Replay.x = screenWidth / 2 - Replay.width / 2;
+  Replay.y = 370;
 
   while(!WindowShouldClose())
     {
@@ -105,7 +112,7 @@ int main(void)
               Prompt.promptColor = MAGENTA;
             }
 
-          textAlign(Prompt.promptText);
+          textAlign(Prompt.promptText, &Prompt);
 
           input[0] = '\0';
           letterCount = 0;
@@ -113,15 +120,14 @@ int main(void)
 
       // x & width are NOT changed if window is resized
       // Only if ENTER is pressed
-      textAlign(Prompt.promptText);
+      textAlign(Prompt.promptText, &Prompt);
 
       // 2/4 of screen or smth.
       inputBox = (Rectangle){ screenWidth / 2.0f - screenWidth / 4.0f, 370,
                               screenWidth * 2.0f / 4.0f, 50 };
 
-      // TODO: make replay box fir width of the text
-      replayBox = (Rectangle){ screenWidth / 2.0f - screenWidth / 4.0f, 370,
-                               screenWidth * 2.0f / 4.0f, 50 };
+      textAlign(Replay.promptText, &Replay);
+      replayBox = (Rectangle){ Replay.x - 20, 370, Replay.width + 40, 50 };
 
       if(CheckCollisionPointRec(GetMousePosition(), inputBox))
         mouseOnText = true;
@@ -148,7 +154,7 @@ void reset(int screenWidth, unsigned short int *num)
   win = false;
   Prompt.promptText = "Guess!";
   Prompt.fsize = 45;
-  Prompt.width = MeasureText("Guess!", Prompt.fsize);
+  Prompt.width = MeasureText(Prompt.promptText, Prompt.fsize);
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
   Prompt.y = 100;
   Prompt.promptColor = MAGENTA;
@@ -184,11 +190,11 @@ void draw(void)
       DrawText(attemptText, attemptX, Prompt.y + 50, Prompt.fsize, WHITE);
       DrawText(attemptHigh, attemptHighX, Prompt.y + 100, Prompt.fsize, WHITE);
 
-      textAlign("Replay?");
+      textAlign("Replay?", &Replay);
       if(mouseOnText == true)
-        DrawText("Replay?", Prompt.x, inputBox.y, Prompt.fsize, GOLD);
+        DrawText("Replay?", Replay.x, inputBox.y, Prompt.fsize, GOLD);
       else
-        DrawText("Replay?", Prompt.x, inputBox.y, Prompt.fsize, DARKGRAY);
+        DrawText("Replay?", Replay.x, inputBox.y, Prompt.fsize, DARKGRAY);
       ;
     }
 

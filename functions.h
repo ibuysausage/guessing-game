@@ -16,6 +16,6 @@ extern struct Text Prompt;
 int randNum(unsigned int min, unsigned int max);
 
 // Sets width & finds x to center text
-void textAlign(const char *text);
+void textAlign(const char *text, struct Text *t);
 
 #endif
