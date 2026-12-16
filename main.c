@@ -1,5 +1,6 @@
 // TODO: make text align not be restricted to Prompt.width & Prompt.x like if
 // needed another text not prompt. thats why its TExt struct not prompt struct
+// TODO: make textAlign also do height
 
 #include "functions.h"
 #include "raylib.h"
@@ -24,6 +25,7 @@ bool mouseOnText = false;
 bool win = false;
 Rectangle inputBox;
 Rectangle replayBox;
+Font fontTtf;
 struct Text Prompt;
 struct Text Replay;
 
@@ -51,6 +53,9 @@ int main(void)
   Replay.width = MeasureText(Replay.promptText, Replay.fsize);
   Replay.x = screenWidth / 2 - Replay.width / 2;
   Replay.y = 370;
+
+  fontTtf
+      = LoadFontEx("JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
 
   while(!WindowShouldClose())
     {
@@ -121,6 +126,7 @@ int main(void)
       // x & width are NOT changed if window is resized
       // Only if ENTER is pressed
       textAlign(Prompt.promptText, &Prompt);
+      textAlign(Replay.promptText, &Replay);
 
       // 2/4 of screen or smth.
       inputBox = (Rectangle){ screenWidth / 2.0f - screenWidth / 4.0f, 370,
@@ -139,6 +145,8 @@ int main(void)
 
       draw();
     }
+
+  UnloadFont(fontTtf);
 
   CloseWindow();
   return 0;
@@ -164,9 +172,10 @@ void draw(void)
 {
   // TODO: optimize this
   const char *attemptText = TextFormat("Attempts: %d", attemps);
-  const char *attemptHigh = TextFormat("Low-Score: %u", attemptLow);
-  int attemptHighWidth = MeasureText(attemptHigh, Prompt.fsize);
-  int attemptWidth = MeasureText(attemptText, Prompt.fsize);
+  const char *attemptHighText = TextFormat("Low-Score: %u", attemptLow);
+  int attemptHighWidth
+      = MeasureTextEx(fontTtf, attemptHighText, Prompt.fsize, 0).x;
+  int attemptWidth = MeasureTextEx(fontTtf, attemptText, Prompt.fsize, 0).x;
   int attemptHighX = screenWidth / 2 - attemptHighWidth / 2;
   int attemptX = screenWidth / 2 - attemptWidth / 2;
 
@@ -176,26 +185,36 @@ void draw(void)
   if(!win)
     DrawRectangleRec(inputBox, LIGHTGRAY);
 
-  DrawText(input, inputBox.x + 5, inputBox.y + 5, Prompt.fsize, MAGENTA);
+  DrawTextEx(fontTtf, input, (Vector2){ inputBox.x + 5, inputBox.y + 5 },
+             Prompt.fsize, 0, MAGENTA);
 
-  DrawText(TextFormat("%s", Prompt.promptText), Prompt.x, Prompt.y,
-           Prompt.fsize, Prompt.promptColor);
+  DrawTextEx(fontTtf, TextFormat("%s", Prompt.promptText),
+             (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0,
+             Prompt.promptColor);
 
   if(win)
     {
       DrawRectangleRec(replayBox, LIGHTGRAY);
-      DrawText(TextFormat("%s", Prompt.promptText), Prompt.x, Prompt.y,
-               Prompt.fsize, Prompt.promptColor);
+      DrawTextEx(fontTtf, TextFormat("%s", Prompt.promptText),
+                 (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0,
+                 Prompt.promptColor);
 
-      DrawText(attemptText, attemptX, Prompt.y + 50, Prompt.fsize, WHITE);
-      DrawText(attemptHigh, attemptHighX, Prompt.y + 100, Prompt.fsize, WHITE);
+      textAlign(attemptText, &Prompt);
+      DrawTextEx(fontTtf, attemptText, (Vector2){ attemptX, Prompt.y + 50 },
+                 Prompt.fsize, 0, WHITE);
+      textAlign(attemptHighText, &Prompt);
+      DrawTextEx(fontTtf, attemptHighText,
+                 (Vector2){ attemptHighX, Prompt.y + 100 }, Prompt.fsize, 0,
+                 WHITE);
 
-      textAlign("Replay?", &Replay);
+      textAlign(Replay.promptText, &Replay);
       if(mouseOnText == true)
-        DrawText("Replay?", Replay.x, inputBox.y, Prompt.fsize, GOLD);
+        DrawTextEx(fontTtf, Replay.promptText,
+                   (Vector2){ Replay.x, inputBox.y }, Prompt.fsize, 0, GOLD);
       else
-        DrawText("Replay?", Replay.x, inputBox.y, Prompt.fsize, DARKGRAY);
-      ;
+        DrawTextEx(fontTtf, Replay.promptText,
+                   (Vector2){ Replay.x, inputBox.y }, Prompt.fsize, 0,
+                   DARKGRAY);
     }
 
   EndDrawing();

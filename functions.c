@@ -1,8 +1,10 @@
 #include "functions.h"
+#include "raylib.h"
 #include <stdlib.h>
 #include <time.h>
 
 extern int screenWidth;
+extern Font fontTtf;
 
 int randNum(unsigned int min, unsigned int max)
 {
@@ -14,6 +16,6 @@ int randNum(unsigned int min, unsigned int max)
 
 void textAlign(const char *text, struct Text *t)
 {
-  t->width = MeasureText(text, t->fsize);
-  t->x = screenWidth / 2 - Prompt.width / 2;
+  t->width = MeasureTextEx(fontTtf, text, t->fsize, 0).x;
+  t->x = screenWidth / 2 - t->width / 2;
 }
