@@ -162,7 +162,7 @@ void reset(int screenWidth, unsigned short int *num)
   win = false;
   Prompt.promptText = "Guess!";
   Prompt.fsize = 45;
-  Prompt.width = MeasureText(Prompt.promptText, Prompt.fsize);
+  Prompt.width = MeasureTextEx(fontTtf, Prompt.promptText, Prompt.fsize, 0).x;
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
   Prompt.y = 100;
   Prompt.promptColor = MAGENTA;
