@@ -66,7 +66,7 @@ int main(void)
 
       while(key > 0)
         {
-          if(letterCount < MAX_LETTER_COUNT)
+          if(letterCount < MAX_LETTER_COUNT && win == false)
             {
               input[letterCount] = (char)key;
               input[letterCount + 1] = '\0';
@@ -161,11 +161,10 @@ void reset(int screenWidth, unsigned short int *num)
   mouseOnText = false;
   win = false;
   Prompt.promptText = "Guess!";
-  Prompt.fsize = 45;
-  Prompt.width = MeasureTextEx(fontTtf, Prompt.promptText, Prompt.fsize, 0).x;
+  Prompt.promptColor = MAGENTA;
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
   Prompt.y = 100;
-  Prompt.promptColor = MAGENTA;
+  textAlign(Prompt.promptText, &Prompt);
 }
 
 void draw(void)
