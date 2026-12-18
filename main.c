@@ -1,15 +1,19 @@
 // TODO: make textAlign also do height
+// TODO: *VERY LOW PRIORITY* make low score encrypted some how
 
 #include "functions.h"
 #include "raylib.h"
 #include <iso646.h>
 #include <limits.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 #define MAX_LETTER_COUNT 3
 
 void reset(int screenWidth, unsigned short int *num);
+void save(void);
 void draw(void);
 
 unsigned short int guess = 0;
@@ -19,6 +23,7 @@ unsigned int letterCount = 0;
 int screenWidth = 500;
 int screenHeight = 500;
 char input[MAX_LETTER_COUNT + 1] = "\0";
+char buf[2048];
 bool mouseOnText = false;
 bool win = false;
 bool askRange = true;
@@ -27,6 +32,8 @@ Rectangle replayBox;
 Font fontTtf;
 struct Text Prompt;
 struct Text Replay;
+
+FILE *attemptStream;
 
 int main(void)
 {
@@ -107,8 +114,24 @@ int main(void)
               win = true;
               attemps++;
 
+              FILE *attemptStream;
+              const char *home = getenv("HOME");
+              char path[50];
+              sprintf(path, "%s/.cache/guess-low.txt", home);
+
+              if(access(path, F_OK) == 0)
+                {
+                  attemptStream = fopen(path, "r");
+                  fgets(buf, sizeof(buf), attemptStream);
+                  attemptLow = strtol(buf, &endptr, 10);
+                  fclose(attemptStream);
+                }
+
               if(attemps < attemptLow)
-                attemptLow = attemps;
+                {
+                  attemptLow = attemps;
+                  save();
+                }
             }
           else
             {
@@ -164,6 +187,17 @@ void reset(int screenWidth, unsigned short int *num)
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
   Prompt.y = 100;
   textAlign(Prompt.text, &Prompt);
+}
+
+void save(void)
+{
+  const char *home = getenv("HOME");
+  char path[50];
+  sprintf(path, "%s/.cache/guess-low.txt", home);
+
+  attemptStream = fopen(path, "w");
+  fprintf(attemptStream, "%d\n", attemptLow);
+  fclose(attemptStream);
 }
 
 void draw(void)
