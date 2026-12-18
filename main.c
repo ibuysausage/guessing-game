@@ -1,6 +1,7 @@
 // TODO: make textAlign also do height
 // TODO: *VERY LOW PRIORITY* make low score encrypted some how
 
+#include "catppuccin.h"
 #include "functions.h"
 #include "raylib.h"
 #include <iso646.h>
@@ -13,7 +14,7 @@
 #define MAX_LETTER_COUNT 3
 
 void reset(int screenWidth, unsigned short int *num);
-void save(void);
+void saveLow(void);
 void draw(void);
 
 unsigned short int guess = 0;
@@ -47,7 +48,7 @@ int main(void)
   SetWindowMinSize(screenWidth, screenHeight);
 
   Prompt.text = "Guess!";
-  Prompt.color = MAGENTA;
+  Prompt.color = CTP_MAUVE;
   Prompt.fsize = 45;
   Prompt.width = MeasureText(Prompt.text, Prompt.fsize);
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
@@ -98,19 +99,19 @@ int main(void)
           if(guess > num)
             {
               Prompt.text = "Too High!";
-              Prompt.color = RED;
+              Prompt.color = CTP_RED;
               attemps++;
             }
           else if(guess < num && guess != 0)
             {
               Prompt.text = "Too Low!";
-              Prompt.color = YELLOW;
+              Prompt.color = CTP_YELLOW;
               attemps++;
             }
           else if(guess == num)
             {
               Prompt.text = "You Win!";
-              Prompt.color = GREEN;
+              Prompt.color = CTP_GREEN;
               win = true;
               attemps++;
 
@@ -130,13 +131,13 @@ int main(void)
               if(attemps < attemptLow)
                 {
                   attemptLow = attemps;
-                  save();
+                  saveLow();
                 }
             }
           else
             {
               Prompt.text = "Guess!";
-              Prompt.color = MAGENTA;
+              Prompt.color = CTP_MAUVE;
             }
 
           textAlign(Prompt.text, &Prompt);
@@ -183,13 +184,13 @@ void reset(int screenWidth, unsigned short int *num)
   mouseOnText = false;
   win = false;
   Prompt.text = "Guess!";
-  Prompt.color = MAGENTA;
+  Prompt.color = CTP_MAUVE;
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
   Prompt.y = 100;
   textAlign(Prompt.text, &Prompt);
 }
 
-void save(void)
+void saveLow(void)
 {
   const char *home = getenv("HOME");
   char path[50];
@@ -213,38 +214,38 @@ void draw(void)
 
   BeginDrawing();
 
-  ClearBackground(BLACK);
+  ClearBackground(CTP_MANTLE);
   if(!win)
-    DrawRectangleRec(inputBox, LIGHTGRAY);
+    DrawRectangleRec(inputBox, CTP_OVERLAY2);
 
   DrawTextEx(fontTtf, input, (Vector2){ inputBox.x + 5, inputBox.y + 5 },
-             Prompt.fsize, 0, MAROON);
+             Prompt.fsize, 0, CTP_TEXT);
 
   DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
              (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0, Prompt.color);
 
   if(win)
     {
-      DrawRectangleRec(replayBox, (Color){ 71, 71, 62, 255 });
+      DrawRectangleRec(replayBox, CTP_SURFACE0);
       DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
                  (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0,
                  Prompt.color);
 
       textAlign(attemptText, &Prompt);
       DrawTextEx(fontTtf, attemptText, (Vector2){ attemptX, Prompt.y + 50 },
-                 Prompt.fsize, 0, WHITE);
+                 Prompt.fsize, 0, CTP_TEXT);
       textAlign(attemptHighText, &Prompt);
       DrawTextEx(fontTtf, attemptHighText,
                  (Vector2){ attemptHighX, Prompt.y + 100 }, Prompt.fsize, 0,
-                 WHITE);
+                 CTP_MAUVE);
 
       textAlign(Replay.text, &Replay);
       if(mouseOnText == true)
         DrawTextEx(fontTtf, Replay.text, (Vector2){ Replay.x, inputBox.y },
-                   Prompt.fsize, 0, GOLD);
+                   Prompt.fsize, 0, CTP_PEACH);
       else
         DrawTextEx(fontTtf, Replay.text, (Vector2){ Replay.x, inputBox.y },
-                   Prompt.fsize, 0, (Color){ 153, 122, 0, 255 });
+                   Prompt.fsize, 0, CTP_OVERLAY0);
     }
 
   EndDrawing();
