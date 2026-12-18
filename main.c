@@ -218,14 +218,14 @@ void draw(void)
     DrawRectangleRec(inputBox, LIGHTGRAY);
 
   DrawTextEx(fontTtf, input, (Vector2){ inputBox.x + 5, inputBox.y + 5 },
-             Prompt.fsize, 0, MAGENTA);
+             Prompt.fsize, 0, MAROON);
 
   DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
              (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0, Prompt.color);
 
   if(win)
     {
-      DrawRectangleRec(replayBox, LIGHTGRAY);
+      DrawRectangleRec(replayBox, (Color){ 71, 71, 62, 255 });
       DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
                  (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0,
                  Prompt.color);
@@ -244,7 +244,7 @@ void draw(void)
                    Prompt.fsize, 0, GOLD);
       else
         DrawTextEx(fontTtf, Replay.text, (Vector2){ Replay.x, inputBox.y },
-                   Prompt.fsize, 0, DARKGRAY);
+                   Prompt.fsize, 0, (Color){ 153, 122, 0, 255 });
     }
 
   EndDrawing();
