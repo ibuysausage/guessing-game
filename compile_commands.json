@@ -32,5 +32,22 @@
     ],
     "directory": "/home/byte/guessing",
     "output": "guess"
+  },
+  {
+    "file": "catppuccin.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-o",
+      "guess",
+      "catppuccin.c",
+      "-std=c99",
+      "-Wall",
+      "-Wextra",
+      "-g",
+      "-I",
+      "./raylib-6.2/src/"
+    ],
+    "directory": "/home/byte/guessing",
+    "output": "guess"
   }
 ]
