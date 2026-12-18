@@ -6,8 +6,8 @@
 struct Text
 {
   int x, y, fsize, width;
-  const char *promptText;
-  Color promptColor;
+  const char *text;
+  Color color;
 };
 
 extern struct Text Prompt;

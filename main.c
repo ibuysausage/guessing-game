@@ -1,5 +1,3 @@
-// TODO: make text align not be restricted to Prompt.width & Prompt.x like if
-// needed another text not prompt. thats why its TExt struct not prompt struct
 // TODO: make textAlign also do height
 
 #include "functions.h"
@@ -23,6 +21,7 @@ int screenHeight = 500;
 char input[MAX_LETTER_COUNT + 1] = "\0";
 bool mouseOnText = false;
 bool win = false;
+bool askRange = true;
 Rectangle inputBox;
 Rectangle replayBox;
 Font fontTtf;
@@ -40,17 +39,17 @@ int main(void)
   InitWindow(screenWidth, screenHeight, "GuessingGame");
   SetWindowMinSize(screenWidth, screenHeight);
 
-  Prompt.promptText = "Guess!";
-  Prompt.promptColor = MAGENTA;
+  Prompt.text = "Guess!";
+  Prompt.color = MAGENTA;
   Prompt.fsize = 45;
-  Prompt.width = MeasureText(Prompt.promptText, Prompt.fsize);
+  Prompt.width = MeasureText(Prompt.text, Prompt.fsize);
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
   Prompt.y = 100;
 
-  Replay.promptText = "Replay?";
-  Replay.promptColor = DARKGRAY;
+  Replay.text = "Replay?";
+  Replay.color = DARKGRAY;
   Replay.fsize = 45;
-  Replay.width = MeasureText(Replay.promptText, Replay.fsize);
+  Replay.width = MeasureText(Replay.text, Replay.fsize);
   Replay.x = screenWidth / 2 - Replay.width / 2;
   Replay.y = 370;
 
@@ -91,20 +90,20 @@ int main(void)
 
           if(guess > num)
             {
-              Prompt.promptText = "Too High!";
-              Prompt.promptColor = RED;
+              Prompt.text = "Too High!";
+              Prompt.color = RED;
               attemps++;
             }
           else if(guess < num && guess != 0)
             {
-              Prompt.promptText = "Too Low!";
-              Prompt.promptColor = YELLOW;
+              Prompt.text = "Too Low!";
+              Prompt.color = YELLOW;
               attemps++;
             }
           else if(guess == num)
             {
-              Prompt.promptText = "You Win!";
-              Prompt.promptColor = GREEN;
+              Prompt.text = "You Win!";
+              Prompt.color = GREEN;
               win = true;
               attemps++;
 
@@ -113,11 +112,11 @@ int main(void)
             }
           else
             {
-              Prompt.promptText = "Guess!";
-              Prompt.promptColor = MAGENTA;
+              Prompt.text = "Guess!";
+              Prompt.color = MAGENTA;
             }
 
-          textAlign(Prompt.promptText, &Prompt);
+          textAlign(Prompt.text, &Prompt);
 
           input[0] = '\0';
           letterCount = 0;
@@ -125,14 +124,14 @@ int main(void)
 
       // x & width are NOT changed if window is resized
       // Only if ENTER is pressed
-      textAlign(Prompt.promptText, &Prompt);
-      textAlign(Replay.promptText, &Replay);
+      textAlign(Prompt.text, &Prompt);
+      textAlign(Replay.text, &Replay);
 
       // 2/4 of screen or smth.
       inputBox = (Rectangle){ screenWidth / 2.0f - screenWidth / 4.0f, 370,
                               screenWidth * 2.0f / 4.0f, 50 };
 
-      textAlign(Replay.promptText, &Replay);
+      textAlign(Replay.text, &Replay);
       replayBox = (Rectangle){ Replay.x - 20, 370, Replay.width + 40, 50 };
 
       if(CheckCollisionPointRec(GetMousePosition(), inputBox))
@@ -160,11 +159,11 @@ void reset(int screenWidth, unsigned short int *num)
   letterCount = 0;
   mouseOnText = false;
   win = false;
-  Prompt.promptText = "Guess!";
-  Prompt.promptColor = MAGENTA;
+  Prompt.text = "Guess!";
+  Prompt.color = MAGENTA;
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
   Prompt.y = 100;
-  textAlign(Prompt.promptText, &Prompt);
+  textAlign(Prompt.text, &Prompt);
 }
 
 void draw(void)
@@ -187,16 +186,15 @@ void draw(void)
   DrawTextEx(fontTtf, input, (Vector2){ inputBox.x + 5, inputBox.y + 5 },
              Prompt.fsize, 0, MAGENTA);
 
-  DrawTextEx(fontTtf, TextFormat("%s", Prompt.promptText),
-             (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0,
-             Prompt.promptColor);
+  DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
+             (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0, Prompt.color);
 
   if(win)
     {
       DrawRectangleRec(replayBox, LIGHTGRAY);
-      DrawTextEx(fontTtf, TextFormat("%s", Prompt.promptText),
+      DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
                  (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0,
-                 Prompt.promptColor);
+                 Prompt.color);
 
       textAlign(attemptText, &Prompt);
       DrawTextEx(fontTtf, attemptText, (Vector2){ attemptX, Prompt.y + 50 },
@@ -206,14 +204,13 @@ void draw(void)
                  (Vector2){ attemptHighX, Prompt.y + 100 }, Prompt.fsize, 0,
                  WHITE);
 
-      textAlign(Replay.promptText, &Replay);
+      textAlign(Replay.text, &Replay);
       if(mouseOnText == true)
-        DrawTextEx(fontTtf, Replay.promptText,
-                   (Vector2){ Replay.x, inputBox.y }, Prompt.fsize, 0, GOLD);
+        DrawTextEx(fontTtf, Replay.text, (Vector2){ Replay.x, inputBox.y },
+                   Prompt.fsize, 0, GOLD);
       else
-        DrawTextEx(fontTtf, Replay.promptText,
-                   (Vector2){ Replay.x, inputBox.y }, Prompt.fsize, 0,
-                   DARKGRAY);
+        DrawTextEx(fontTtf, Replay.text, (Vector2){ Replay.x, inputBox.y },
+                   Prompt.fsize, 0, DARKGRAY);
     }
 
   EndDrawing();
