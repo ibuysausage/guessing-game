@@ -84,7 +84,8 @@ int main(void)
 
       while(key > 0)
         {
-          if(letterCount < MAX_LETTER_COUNT && win == false)
+          if(key >= 48 && key <= 57 && letterCount < MAX_LETTER_COUNT
+             && win == false)
             {
               input[letterCount] = (char)key;
               input[letterCount + 1] = '\0';
