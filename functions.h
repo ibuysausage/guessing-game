@@ -3,16 +3,16 @@
 
 #include "raylib.h"
 
-struct Text
+typedef struct Text
 {
   Vector2 pos;
   int fsize, width, height;
   int offsetX, offsetY;
   const char *text;
   Color color;
-};
+} Text;
 
-extern struct Text Prompt;
+extern struct Text;
 
 // Random Number seeded min, max
 int randNum(unsigned int min, unsigned int max);

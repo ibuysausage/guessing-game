@@ -31,13 +31,13 @@ bool win = false;
 bool askRange = true;
 Rectangle inputBox;
 Font fontTtf;
-struct Text Prompt;
-struct Text Input;
-struct Text Replay;
-struct Text AttemptsLow;
-struct Text Attempts;
-struct Text Range;
-struct Text RangePrompt;
+Text Prompt;
+Text Input;
+Text Replay;
+Text AttemptsLow;
+Text Attempts;
+Text Range;
+Text RangePrompt;
 
 FILE *attemptStream;
 
