@@ -18,13 +18,14 @@ void saveLow(void);
 void draw(void);
 
 unsigned short int guess = 0;
-unsigned int attemps = 0;
-unsigned int attemptLow = UINT_MAX;
+unsigned int attempts = 0;
+unsigned int attemptsLow = UINT_MAX;
 unsigned int letterCount = 0;
 int screenWidth = 500;
 int screenHeight = 500;
 char input[MAX_LETTER_COUNT + 1] = "\0";
 char buf[2048];
+char buf1[2048];
 bool mouseOnText = false;
 bool win = false;
 bool askRange = true;
@@ -33,6 +34,8 @@ Rectangle replayBox;
 Font fontTtf;
 struct Text Prompt;
 struct Text Replay;
+struct Text AttemptsLow;
+struct Text Attempts;
 
 FILE *attemptStream;
 
@@ -60,6 +63,14 @@ int main(void)
   Replay.width = MeasureText(Replay.text, Replay.fsize);
   Replay.x = screenWidth / 2 - Replay.width / 2;
   Replay.y = 370;
+
+  Attempts.fsize = 45;
+  Attempts.y = Prompt.y + 50;
+  Attempts.color = CTP_TEXT;
+
+  AttemptsLow.fsize = 45;
+  AttemptsLow.y = Prompt.y + 100;
+  AttemptsLow.color = CTP_MAUVE;
 
   fontTtf
       = LoadFontEx("JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
@@ -100,20 +111,20 @@ int main(void)
             {
               Prompt.text = "Too High!";
               Prompt.color = CTP_RED;
-              attemps++;
+              attempts++;
             }
           else if(guess < num && guess != 0)
             {
               Prompt.text = "Too Low!";
               Prompt.color = CTP_YELLOW;
-              attemps++;
+              attempts++;
             }
           else if(guess == num)
             {
               Prompt.text = "You Win!";
               Prompt.color = CTP_GREEN;
               win = true;
-              attemps++;
+              attempts++;
 
               FILE *attemptStream;
               const char *home = getenv("HOME");
@@ -124,13 +135,13 @@ int main(void)
                 {
                   attemptStream = fopen(path, "r");
                   fgets(buf, sizeof(buf), attemptStream);
-                  attemptLow = strtol(buf, &endptr, 10);
+                  attemptsLow = strtol(buf, &endptr, 10);
                   fclose(attemptStream);
                 }
 
-              if(attemps < attemptLow)
+              if(attempts < attemptsLow)
                 {
-                  attemptLow = attemps;
+                  attemptsLow = attempts;
                   saveLow();
                 }
             }
@@ -145,6 +156,14 @@ int main(void)
           input[0] = '\0';
           letterCount = 0;
         }
+
+      sprintf(buf, "Attempts: %d", attempts);
+      Attempts.text = buf;
+      textAlign(Attempts.text, &Attempts);
+
+      sprintf(buf1, "Low-Score: %u", attemptsLow);
+      AttemptsLow.text = buf1;
+      textAlign(AttemptsLow.text, &AttemptsLow);
 
       // x & width are NOT changed if window is resized
       // Only if ENTER is pressed
@@ -179,7 +198,7 @@ void reset(int screenWidth, unsigned short int *num)
 {
   *num = randNum(1, 100);
   guess = 0;
-  attemps = 0;
+  attempts = 0;
   letterCount = 0;
   mouseOnText = false;
   win = false;
@@ -197,21 +216,12 @@ void saveLow(void)
   sprintf(path, "%s/.cache/guess-low.txt", home);
 
   attemptStream = fopen(path, "w");
-  fprintf(attemptStream, "%d\n", attemptLow);
+  fprintf(attemptStream, "%d\n", attemptsLow);
   fclose(attemptStream);
 }
 
 void draw(void)
 {
-  // TODO: optimize this
-  const char *attemptText = TextFormat("Attempts: %d", attemps);
-  const char *attemptHighText = TextFormat("Low-Score: %u", attemptLow);
-  int attemptHighWidth
-      = MeasureTextEx(fontTtf, attemptHighText, Prompt.fsize, 0).x;
-  int attemptWidth = MeasureTextEx(fontTtf, attemptText, Prompt.fsize, 0).x;
-  int attemptHighX = screenWidth / 2 - attemptHighWidth / 2;
-  int attemptX = screenWidth / 2 - attemptWidth / 2;
-
   BeginDrawing();
 
   ClearBackground(CTP_MANTLE);
@@ -231,13 +241,12 @@ void draw(void)
                  (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0,
                  Prompt.color);
 
-      textAlign(attemptText, &Prompt);
-      DrawTextEx(fontTtf, attemptText, (Vector2){ attemptX, Prompt.y + 50 },
-                 Prompt.fsize, 0, CTP_TEXT);
-      textAlign(attemptHighText, &Prompt);
-      DrawTextEx(fontTtf, attemptHighText,
-                 (Vector2){ attemptHighX, Prompt.y + 100 }, Prompt.fsize, 0,
-                 CTP_MAUVE);
+      DrawTextEx(fontTtf, Attempts.text, (Vector2){ Attempts.x, Attempts.y },
+                 Attempts.fsize, 0, Attempts.color);
+
+      DrawTextEx(fontTtf, AttemptsLow.text,
+                 (Vector2){ AttemptsLow.x, AttemptsLow.y }, Attempts.fsize, 0,
+                 AttemptsLow.color);
 
       textAlign(Replay.text, &Replay);
       if(mouseOnText == true)
