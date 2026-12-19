@@ -1,4 +1,3 @@
-// TODO: make centerText also do height
 // TODO: *VERY LOW PRIORITY* make low score encrypted some how
 
 #include "catppuccin.h"
@@ -30,7 +29,6 @@ bool mouseOnText = false;
 bool win = false;
 bool askRange = true;
 Rectangle inputBox;
-Rectangle replayBox;
 Font fontTtf;
 struct Text Prompt;
 struct Text Input;
@@ -54,6 +52,7 @@ int main(void)
   Prompt.text = "Guess!";
   Prompt.color = CTP_MAUVE;
   Prompt.fsize = 45;
+  Prompt.offsetY = -150;
   centerText(Prompt.text, &Prompt);
 
   Input.color = CTP_CRUST;
@@ -62,13 +61,16 @@ int main(void)
   Replay.text = "Replay?";
   Replay.color = DARKGRAY;
   Replay.fsize = 45;
+  Replay.offsetY = +100;
   centerText(Replay.text, &Replay);
 
   Attempts.color = CTP_TEXT;
   Attempts.fsize = 45;
+  Attempts.offsetY = -100;
 
   AttemptsLow.color = CTP_MAUVE;
   AttemptsLow.fsize = 45;
+  AttemptsLow.offsetY = -50;
 
   fontTtf
       = LoadFontEx("JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
@@ -220,10 +222,11 @@ void draw(void)
   BeginDrawing();
 
   ClearBackground(CTP_MANTLE);
+
   if(!win)
     DrawRectangleRec(inputBox, CTP_OVERLAY2);
 
-  DrawTextEx(fontTtf, TextFormat("%s", Prompt.text), Prompt.pos, Prompt.fsize, 0, Prompt.color);
+  DrawTextEx(fontTtf, Prompt.text, Prompt.pos, Prompt.fsize, 0, Prompt.color);
 
   centerText(input, &Input);
   Input.pos.x = inputBox.x + (inputBox.width / 2.0f - Input.width / 2.0f);
@@ -233,14 +236,15 @@ void draw(void)
 
   if(win)
     {
-      // DrawRectangleRec(replayBox, CTP_SURFACE0);
       DrawTextEx(fontTtf, TextFormat("%s", Prompt.text), Prompt.pos, Prompt.fsize, 0, Prompt.color);
 
       DrawTextEx(fontTtf, Attempts.text, Attempts.pos, Attempts.fsize, 0, Attempts.color);
-
       DrawTextEx(fontTtf, AttemptsLow.text, AttemptsLow.pos, AttemptsLow.fsize, 0, AttemptsLow.color);
 
       centerText(Replay.text, &Replay);
+      Replay.pos.x = inputBox.x + (inputBox.width / 2.0f - Replay.width / 2.0f);
+      Replay.pos.y = inputBox.y + (inputBox.height / 2.0f - Replay.height / 2.0f);
+
       if(mouseOnText == true)
         DrawTextEx(fontTtf, Replay.text, Replay.pos, Prompt.fsize, 0, CTP_PEACH);
       else

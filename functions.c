@@ -19,6 +19,6 @@ void centerText(const char *text, struct Text *t)
 {
   t->width = MeasureTextEx(fontTtf, text, t->fsize, 0).x;
   t->height = MeasureTextEx(fontTtf, text, t->fsize, 0).y;
-  t->pos.x = screenWidth / 2.0f - t->width / 2.0f;
-  t->pos.y = screenHeight / 2.0f - t->height / 2.0f;
+  t->pos.x = (screenWidth / 2.0f - t->width / 2.0f) + (t->offsetX);
+  t->pos.y = (screenHeight / 2.0f - t->height / 2.0f) + (t->offsetY);
 }
