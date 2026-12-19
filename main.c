@@ -33,6 +33,7 @@ Rectangle inputBox;
 Rectangle replayBox;
 Font fontTtf;
 struct Text Prompt;
+struct Text Input;
 struct Text Replay;
 struct Text AttemptsLow;
 struct Text Attempts;
@@ -56,6 +57,9 @@ int main(void)
   Prompt.width = MeasureText(Prompt.text, Prompt.fsize);
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
   Prompt.y = 100;
+
+  Input.color = CTP_TEXT;
+  Input.fsize = 45;
 
   Replay.text = "Replay?";
   Replay.color = DARKGRAY;
@@ -229,9 +233,18 @@ void draw(void)
   if(!win)
     DrawRectangleRec(inputBox, CTP_OVERLAY2);
 
-  DrawTextEx(fontTtf, input, (Vector2){ inputBox.x + 5, inputBox.y + 5 },
-             Prompt.fsize, 0, CTP_TEXT);
+  // Calculate centering text using Vector2 struct
+  // Better than text because inputSize can have y and x width and height
+  // Making the center for x & y easier to find for input box
+  // Other text objects didn't need centing of y/vertically.
+  // REMEMBER THE X & Y FOR RECTANGLES IS TOP LEFT X & Y.
+  Vector2 inputSize = MeasureTextEx(fontTtf, input, Input.fsize, 0);
+  Vector2 inputPos = {
+    inputBox.x + (inputBox.width - inputSize.x) / 2.0f, // horizontal center
+    inputBox.y + (inputBox.height - inputSize.y) / 2.0f // vertical center
+  };
 
+  DrawTextEx(fontTtf, input, inputPos, Input.fsize, 0, Input.color);
   DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
              (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0, Prompt.color);
 
