@@ -13,6 +13,7 @@
 
 void reset(unsigned short int *num);
 void saveLow(void);
+void runCenterText(void);
 void draw(void);
 
 unsigned short int guess = 0;
@@ -56,7 +57,6 @@ int main(void)
   Prompt.color = CTP_MAUVE;
   Prompt.fsize = 45;
   Prompt.offsetY = -150;
-  centerText(Prompt.text, &Prompt);
 
   Input.color = CTP_CRUST;
   Input.fsize = 45;
@@ -65,7 +65,6 @@ int main(void)
   Replay.color = DARKGRAY;
   Replay.fsize = 45;
   Replay.offsetY = +100;
-  centerText(Replay.text, &Replay);
 
   Attempts.color = CTP_TEXT;
   Attempts.fsize = 45;
@@ -94,7 +93,7 @@ int main(void)
 
       while(key > 0 && askRange)
         {
-          if(rangeCount <= 10)
+          if(rangeCount < 10)
             {
               rangeInput[rangeCount] = (char)key;
               rangeInput[rangeCount + 1] = '\0';
@@ -191,24 +190,15 @@ int main(void)
               Prompt.color = CTP_MAUVE;
             }
 
-          centerText(Prompt.text, &Prompt);
-
           input[0] = '\0';
           letterCount = 0;
         }
 
       sprintf(buf, "Attempts: %d", attempts);
       Attempts.text = buf;
-      centerText(Attempts.text, &Attempts);
 
       sprintf(buf1, "Low-Score: %u", attemptsLow);
       AttemptsLow.text = buf1;
-      centerText(AttemptsLow.text, &AttemptsLow);
-
-      // x & width are NOT changed if window is resized
-      // Only if ENTER is pressed
-      centerText(Prompt.text, &Prompt);
-      centerText(Replay.text, &Replay);
 
       // 2/4 of screen or smth.
       inputBox = (Rectangle){ screenWidth / 3.0f,
@@ -238,11 +228,11 @@ void reset(unsigned short int *num)
   guess = 0;
   attempts = 0;
   letterCount = 0;
+  rangeCount = 0;
   mouseOnText = false;
   win = false;
   Prompt.text = "Guess!";
   Prompt.color = CTP_MAUVE;
-  centerText(Prompt.text, &Prompt);
 }
 
 void saveLow(void)
@@ -256,16 +246,32 @@ void saveLow(void)
   fclose(attemptStream);
 }
 
+void runCenterText(void)
+{
+  centerText(Attempts.text, &Attempts);
+  centerText(AttemptsLow.text, &AttemptsLow);
+  centerText(Prompt.text, &Prompt);
+  centerText(Range.text, &Range);
+  centerText(RangePrompt.text, &RangePrompt);
+
+  centerText(input, &Input);
+  Input.pos.x = inputBox.x + (inputBox.width / 2.0f - Input.width / 2.0f);
+  Input.pos.y = inputBox.y + (inputBox.height / 2.0f - Input.height / 2.0f);
+
+  centerText(Replay.text, &Replay);
+  Replay.pos.x = inputBox.x + (inputBox.width / 2.0f - Replay.width / 2.0f);
+  Replay.pos.y = inputBox.y + (inputBox.height / 2.0f - Replay.height / 2.0f);
+}
+
 void draw(void)
 {
   BeginDrawing();
 
   ClearBackground(CTP_MANTLE);
+  runCenterText();
 
   if(askRange)
     {
-      centerText(RangePrompt.text, &RangePrompt);
-      centerText(Range.text, &Range);
       DrawTextEx(fontTtf, RangePrompt.text, RangePrompt.pos, RangePrompt.fsize, 0, RangePrompt.color);
       DrawTextEx(fontTtf, Range.text, Range.pos, Range.fsize, 0, Range.color);
     }
@@ -275,23 +281,14 @@ void draw(void)
         DrawRectangleRec(inputBox, CTP_OVERLAY2);
 
       DrawTextEx(fontTtf, Prompt.text, Prompt.pos, Prompt.fsize, 0, Prompt.color);
-
-      centerText(input, &Input);
-      Input.pos.x = inputBox.x + (inputBox.width / 2.0f - Input.width / 2.0f);
-      Input.pos.y = inputBox.y + (inputBox.height / 2.0f - Input.height / 2.0f);
-
       DrawTextEx(fontTtf, input, Input.pos, Input.fsize, 0, Input.color);
 
       if(win)
         {
-          DrawTextEx(fontTtf, TextFormat("%s", Prompt.text), Prompt.pos, Prompt.fsize, 0, Prompt.color);
+          DrawTextEx(fontTtf, Prompt.text, Prompt.pos, Prompt.fsize, 0, Prompt.color);
 
           DrawTextEx(fontTtf, Attempts.text, Attempts.pos, Attempts.fsize, 0, Attempts.color);
           DrawTextEx(fontTtf, AttemptsLow.text, AttemptsLow.pos, AttemptsLow.fsize, 0, AttemptsLow.color);
-
-          centerText(Replay.text, &Replay);
-          Replay.pos.x = inputBox.x + (inputBox.width / 2.0f - Replay.width / 2.0f);
-          Replay.pos.y = inputBox.y + (inputBox.height / 2.0f - Replay.height / 2.0f);
 
           if(mouseOnText == true)
             DrawTextEx(fontTtf, Replay.text, Replay.pos, Prompt.fsize, 0, CTP_PEACH);
