@@ -6,6 +6,7 @@
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #define MAX_LETTER_COUNT 3
@@ -118,7 +119,7 @@ int main(void)
           askRange = false;
         }
 
-      while(key > 0)
+      while(key > 0 && !askRange)
         {
           if(key >= 48 && key <= 57 && letterCount < MAX_LETTER_COUNT
              && win == false)
