@@ -3,7 +3,6 @@
 #include "catppuccin.h"
 #include "functions.h"
 #include "raylib.h"
-#include <iso646.h>
 #include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -20,9 +19,11 @@ unsigned short int guess = 0;
 unsigned int attempts = 0;
 unsigned int attemptsLow = UINT_MAX;
 unsigned int letterCount = 0;
+unsigned int rangeCount = 0;
 int screenWidth = 550;
 int screenHeight = 550;
 char input[MAX_LETTER_COUNT + 1] = "\0";
+char rangeInput[11];
 char buf[2048];
 char buf1[2048];
 bool mouseOnText = false;
@@ -35,6 +36,8 @@ struct Text Input;
 struct Text Replay;
 struct Text AttemptsLow;
 struct Text Attempts;
+struct Text Range;
+struct Text RangePrompt;
 
 FILE *attemptStream;
 
@@ -44,7 +47,7 @@ int main(void)
   char *endptr;
 
   SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-  SetTargetFPS(60);
+  SetTargetFPS(120);
 
   InitWindow(screenWidth, screenHeight, "GuessingGame");
   SetWindowMinSize(screenWidth, screenHeight);
@@ -72,6 +75,14 @@ int main(void)
   AttemptsLow.fsize = 45;
   AttemptsLow.offsetY = -50;
 
+  Range.color = CTP_MAUVE;
+  Range.fsize = 45;
+  Range.offsetY = 50;
+
+  RangePrompt.color = CTP_MAUVE;
+  RangePrompt.fsize = 45;
+  RangePrompt.text = "Input Range(min-max):";
+
   fontTtf = LoadFontEx("assets/JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
 
   while(!WindowShouldClose())
@@ -80,6 +91,34 @@ int main(void)
       screenHeight = GetScreenHeight();
 
       int key = GetCharPressed();
+
+      while(key > 0 && askRange)
+        {
+          if(rangeCount <= 10)
+            {
+              rangeInput[rangeCount] = (char)key;
+              rangeInput[rangeCount + 1] = '\0';
+              rangeCount++;
+            }
+
+          key = GetCharPressed();
+        }
+
+      if(IsKeyPressed(KEY_BACKSPACE))
+        {
+          if(rangeCount != 0)
+            {
+              rangeCount--;
+              rangeInput[rangeCount] = '\0';
+            }
+        }
+
+      Range.text = rangeInput;
+
+      if(IsKeyPressed(KEY_ENTER))
+        {
+          askRange = false;
+        }
 
       while(key > 0)
         {
@@ -223,32 +262,42 @@ void draw(void)
 
   ClearBackground(CTP_MANTLE);
 
-  if(!win)
-    DrawRectangleRec(inputBox, CTP_OVERLAY2);
-
-  DrawTextEx(fontTtf, Prompt.text, Prompt.pos, Prompt.fsize, 0, Prompt.color);
-
-  centerText(input, &Input);
-  Input.pos.x = inputBox.x + (inputBox.width / 2.0f - Input.width / 2.0f);
-  Input.pos.y = inputBox.y + (inputBox.height / 2.0f - Input.height / 2.0f);
-
-  DrawTextEx(fontTtf, input, Input.pos, Input.fsize, 0, Input.color);
-
-  if(win)
+  if(askRange)
     {
-      DrawTextEx(fontTtf, TextFormat("%s", Prompt.text), Prompt.pos, Prompt.fsize, 0, Prompt.color);
+      centerText(RangePrompt.text, &RangePrompt);
+      centerText(Range.text, &Range);
+      DrawTextEx(fontTtf, RangePrompt.text, RangePrompt.pos, RangePrompt.fsize, 0, RangePrompt.color);
+      DrawTextEx(fontTtf, Range.text, Range.pos, Range.fsize, 0, Range.color);
+    }
+  else
+    {
+      if(!win)
+        DrawRectangleRec(inputBox, CTP_OVERLAY2);
 
-      DrawTextEx(fontTtf, Attempts.text, Attempts.pos, Attempts.fsize, 0, Attempts.color);
-      DrawTextEx(fontTtf, AttemptsLow.text, AttemptsLow.pos, AttemptsLow.fsize, 0, AttemptsLow.color);
+      DrawTextEx(fontTtf, Prompt.text, Prompt.pos, Prompt.fsize, 0, Prompt.color);
 
-      centerText(Replay.text, &Replay);
-      Replay.pos.x = inputBox.x + (inputBox.width / 2.0f - Replay.width / 2.0f);
-      Replay.pos.y = inputBox.y + (inputBox.height / 2.0f - Replay.height / 2.0f);
+      centerText(input, &Input);
+      Input.pos.x = inputBox.x + (inputBox.width / 2.0f - Input.width / 2.0f);
+      Input.pos.y = inputBox.y + (inputBox.height / 2.0f - Input.height / 2.0f);
 
-      if(mouseOnText == true)
-        DrawTextEx(fontTtf, Replay.text, Replay.pos, Prompt.fsize, 0, CTP_PEACH);
-      else
-        DrawTextEx(fontTtf, Replay.text, Replay.pos, Prompt.fsize, 0, CTP_OVERLAY0);
+      DrawTextEx(fontTtf, input, Input.pos, Input.fsize, 0, Input.color);
+
+      if(win)
+        {
+          DrawTextEx(fontTtf, TextFormat("%s", Prompt.text), Prompt.pos, Prompt.fsize, 0, Prompt.color);
+
+          DrawTextEx(fontTtf, Attempts.text, Attempts.pos, Attempts.fsize, 0, Attempts.color);
+          DrawTextEx(fontTtf, AttemptsLow.text, AttemptsLow.pos, AttemptsLow.fsize, 0, AttemptsLow.color);
+
+          centerText(Replay.text, &Replay);
+          Replay.pos.x = inputBox.x + (inputBox.width / 2.0f - Replay.width / 2.0f);
+          Replay.pos.y = inputBox.y + (inputBox.height / 2.0f - Replay.height / 2.0f);
+
+          if(mouseOnText == true)
+            DrawTextEx(fontTtf, Replay.text, Replay.pos, Prompt.fsize, 0, CTP_PEACH);
+          else
+            DrawTextEx(fontTtf, Replay.text, Replay.pos, Prompt.fsize, 0, CTP_OVERLAY0);
+        }
     }
 
   EndDrawing();
