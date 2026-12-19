@@ -20,8 +20,8 @@ unsigned short int guess = 0;
 unsigned int attempts = 0;
 unsigned int attemptsLow = UINT_MAX;
 unsigned int letterCount = 0;
-int screenWidth = 500;
-int screenHeight = 500;
+int screenWidth = 550;
+int screenHeight = 550;
 char input[MAX_LETTER_COUNT + 1] = "\0";
 char buf[2048];
 char buf1[2048];
@@ -72,8 +72,7 @@ int main(void)
   AttemptsLow.fsize = 45;
   AttemptsLow.offsetY = -50;
 
-  fontTtf
-      = LoadFontEx("JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
+  fontTtf = LoadFontEx("JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
 
   while(!WindowShouldClose())
     {
@@ -143,6 +142,7 @@ int main(void)
               if(attempts < attemptsLow)
                 {
                   attemptsLow = attempts;
+                  Attempts.color = CTP_MAUVE;
                   saveLow();
                 }
             }
