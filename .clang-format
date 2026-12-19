@@ -2,3 +2,4 @@ BasedOnStyle: GNU
 AlwaysBreakAfterReturnType: None
 AlwaysBreakAfterDefinitionReturnType: None
 SpaceBeforeParens: Never
+ColumnLimit: 0

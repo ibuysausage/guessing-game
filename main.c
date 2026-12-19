@@ -1,4 +1,4 @@
-// TODO: make textAlign also do height
+// TODO: make centerText also do height
 // TODO: *VERY LOW PRIORITY* make low score encrypted some how
 
 #include "catppuccin.h"
@@ -13,7 +13,7 @@
 
 #define MAX_LETTER_COUNT 3
 
-void reset(int screenWidth, unsigned short int *num);
+void reset(unsigned short int *num);
 void saveLow(void);
 void draw(void);
 
@@ -54,27 +54,21 @@ int main(void)
   Prompt.text = "Guess!";
   Prompt.color = CTP_MAUVE;
   Prompt.fsize = 45;
-  Prompt.width = MeasureText(Prompt.text, Prompt.fsize);
-  Prompt.x = screenWidth / 2 - Prompt.width / 2;
-  Prompt.y = screenHeight / 2 / 2 + 50;
+  centerText(Prompt.text, &Prompt);
 
-  Input.color = CTP_TEXT;
+  Input.color = CTP_CRUST;
   Input.fsize = 45;
 
   Replay.text = "Replay?";
   Replay.color = DARKGRAY;
   Replay.fsize = 45;
-  Replay.width = MeasureText(Replay.text, Replay.fsize);
-  Replay.x = screenWidth / 2 - Replay.width / 2;
-  Replay.y = screenHeight / 2 / 2 + 50;
+  centerText(Replay.text, &Replay);
 
-  Attempts.fsize = 45;
-  Attempts.y = Prompt.y + 50;
   Attempts.color = CTP_TEXT;
+  Attempts.fsize = 45;
 
-  AttemptsLow.fsize = 45;
-  AttemptsLow.y = Prompt.y + 100;
   AttemptsLow.color = CTP_MAUVE;
+  AttemptsLow.fsize = 45;
 
   fontTtf
       = LoadFontEx("JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
@@ -156,7 +150,7 @@ int main(void)
               Prompt.color = CTP_MAUVE;
             }
 
-          textAlign(Prompt.text, &Prompt);
+          centerText(Prompt.text, &Prompt);
 
           input[0] = '\0';
           letterCount = 0;
@@ -164,20 +158,21 @@ int main(void)
 
       sprintf(buf, "Attempts: %d", attempts);
       Attempts.text = buf;
-      textAlign(Attempts.text, &Attempts);
+      centerText(Attempts.text, &Attempts);
 
       sprintf(buf1, "Low-Score: %u", attemptsLow);
       AttemptsLow.text = buf1;
-      textAlign(AttemptsLow.text, &AttemptsLow);
+      centerText(AttemptsLow.text, &AttemptsLow);
 
       // x & width are NOT changed if window is resized
       // Only if ENTER is pressed
-      textAlign(Prompt.text, &Prompt);
-      textAlign(Replay.text, &Replay);
+      centerText(Prompt.text, &Prompt);
+      centerText(Replay.text, &Replay);
 
       // 2/4 of screen or smth.
-      inputBox = (Rectangle){ screenWidth / 3.0f, screenHeight * 2.0f / 3.0f,
-                              screenWidth / 1.0f / 3.0f, 50 };
+      inputBox = (Rectangle){ screenWidth / 3.0f,
+                              screenHeight * 2.0f / 3.0f,
+                              screenWidth / 3.0f, 50 };
 
       if(CheckCollisionPointRec(GetMousePosition(), inputBox))
         mouseOnText = true;
@@ -185,7 +180,7 @@ int main(void)
         mouseOnText = false;
 
       if(mouseOnText == true && IsMouseButtonDown(MOUSE_BUTTON_LEFT))
-        reset(screenWidth, &num);
+        reset(&num);
 
       draw();
     }
@@ -196,7 +191,7 @@ int main(void)
   return 0;
 }
 
-void reset(int screenWidth, unsigned short int *num)
+void reset(unsigned short int *num)
 {
   *num = randNum(1, 100);
   guess = 0;
@@ -206,9 +201,7 @@ void reset(int screenWidth, unsigned short int *num)
   win = false;
   Prompt.text = "Guess!";
   Prompt.color = CTP_MAUVE;
-  Prompt.x = screenWidth / 2 - Prompt.width / 2;
-  Prompt.y = 100;
-  textAlign(Prompt.text, &Prompt);
+  centerText(Prompt.text, &Prompt);
 }
 
 void saveLow(void)
@@ -230,43 +223,28 @@ void draw(void)
   if(!win)
     DrawRectangleRec(inputBox, CTP_OVERLAY2);
 
-  DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
-             (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0, Prompt.color);
+  DrawTextEx(fontTtf, TextFormat("%s", Prompt.text), Prompt.pos, Prompt.fsize, 0, Prompt.color);
 
-  // Calculate centering text using Vector2 struct
-  // Better than text because inputSize can have y and x width and height
-  // Making the center for x & y easier to find for input box
-  // Other text objects didn't need centing of y/vertically.
-  // REMEMBER THE X & Y FOR RECTANGLES IS TOP LEFT X & Y.
-  Vector2 inputSize = MeasureTextEx(fontTtf, input, Input.fsize, 0);
-  Vector2 inputPos = {
-    inputBox.x + (inputBox.width - inputSize.x) / 2.0f, // horizontal center
-    inputBox.y + (inputBox.height - inputSize.y) / 2.0f // vertical center
-  };
+  centerText(input, &Input);
+  Input.pos.x = inputBox.x + (inputBox.width / 2.0f - Input.width / 2.0f);
+  Input.pos.y = inputBox.y + (inputBox.height / 2.0f - Input.height / 2.0f);
 
-  DrawTextEx(fontTtf, input, inputPos, Input.fsize, 0, Input.color);
+  DrawTextEx(fontTtf, input, Input.pos, Input.fsize, 0, Input.color);
 
   if(win)
     {
       // DrawRectangleRec(replayBox, CTP_SURFACE0);
-      DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
-                 (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0,
-                 Prompt.color);
+      DrawTextEx(fontTtf, TextFormat("%s", Prompt.text), Prompt.pos, Prompt.fsize, 0, Prompt.color);
 
-      DrawTextEx(fontTtf, Attempts.text, (Vector2){ Attempts.x, Attempts.y },
-                 Attempts.fsize, 0, Attempts.color);
+      DrawTextEx(fontTtf, Attempts.text, Attempts.pos, Attempts.fsize, 0, Attempts.color);
 
-      DrawTextEx(fontTtf, AttemptsLow.text,
-                 (Vector2){ AttemptsLow.x, AttemptsLow.y }, Attempts.fsize, 0,
-                 AttemptsLow.color);
+      DrawTextEx(fontTtf, AttemptsLow.text, AttemptsLow.pos, AttemptsLow.fsize, 0, AttemptsLow.color);
 
-      textAlign(Replay.text, &Replay);
+      centerText(Replay.text, &Replay);
       if(mouseOnText == true)
-        DrawTextEx(fontTtf, Replay.text, (Vector2){ Replay.x, inputBox.y },
-                   Prompt.fsize, 0, CTP_PEACH);
+        DrawTextEx(fontTtf, Replay.text, Replay.pos, Prompt.fsize, 0, CTP_PEACH);
       else
-        DrawTextEx(fontTtf, Replay.text, (Vector2){ Replay.x, inputBox.y },
-                   Prompt.fsize, 0, CTP_OVERLAY0);
+        DrawTextEx(fontTtf, Replay.text, Replay.pos, Prompt.fsize, 0, CTP_OVERLAY0);
     }
 
   EndDrawing();

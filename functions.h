@@ -5,7 +5,8 @@
 
 struct Text
 {
-  int x, y, fsize, width;
+  Vector2 pos;
+  int fsize, width, height;
   const char *text;
   Color color;
 };
@@ -15,7 +16,7 @@ extern struct Text Prompt;
 // Random Number seeded min, max
 int randNum(unsigned int min, unsigned int max);
 
-// Sets width & finds x to center text
-void textAlign(const char *text, struct Text *t);
+// Centers text in window
+void centerText(const char *text, struct Text *t);
 
 #endif
