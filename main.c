@@ -56,7 +56,7 @@ int main(void)
   Prompt.fsize = 45;
   Prompt.width = MeasureText(Prompt.text, Prompt.fsize);
   Prompt.x = screenWidth / 2 - Prompt.width / 2;
-  Prompt.y = 100;
+  Prompt.y = screenHeight / 2 / 2 + 50;
 
   Input.color = CTP_TEXT;
   Input.fsize = 45;
@@ -66,7 +66,7 @@ int main(void)
   Replay.fsize = 45;
   Replay.width = MeasureText(Replay.text, Replay.fsize);
   Replay.x = screenWidth / 2 - Replay.width / 2;
-  Replay.y = 370;
+  Replay.y = screenHeight / 2 / 2 + 50;
 
   Attempts.fsize = 45;
   Attempts.y = Prompt.y + 50;
@@ -176,11 +176,8 @@ int main(void)
       textAlign(Replay.text, &Replay);
 
       // 2/4 of screen or smth.
-      inputBox = (Rectangle){ screenWidth / 2.0f - screenWidth / 4.0f, 370,
-                              screenWidth * 2.0f / 4.0f, 50 };
-
-      textAlign(Replay.text, &Replay);
-      replayBox = (Rectangle){ Replay.x - 20, 370, Replay.width + 40, 50 };
+      inputBox = (Rectangle){ screenWidth / 3.0f, screenHeight * 2.0f / 3.0f,
+                              screenWidth / 1.0f / 3.0f, 50 };
 
       if(CheckCollisionPointRec(GetMousePosition(), inputBox))
         mouseOnText = true;
@@ -233,6 +230,9 @@ void draw(void)
   if(!win)
     DrawRectangleRec(inputBox, CTP_OVERLAY2);
 
+  DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
+             (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0, Prompt.color);
+
   // Calculate centering text using Vector2 struct
   // Better than text because inputSize can have y and x width and height
   // Making the center for x & y easier to find for input box
@@ -245,12 +245,10 @@ void draw(void)
   };
 
   DrawTextEx(fontTtf, input, inputPos, Input.fsize, 0, Input.color);
-  DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
-             (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0, Prompt.color);
 
   if(win)
     {
-      DrawRectangleRec(replayBox, CTP_SURFACE0);
+      // DrawRectangleRec(replayBox, CTP_SURFACE0);
       DrawTextEx(fontTtf, TextFormat("%s", Prompt.text),
                  (Vector2){ Prompt.x, Prompt.y }, Prompt.fsize, 0,
                  Prompt.color);
