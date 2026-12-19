@@ -72,7 +72,7 @@ int main(void)
   AttemptsLow.fsize = 45;
   AttemptsLow.offsetY = -50;
 
-  fontTtf = LoadFontEx("JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
+  fontTtf = LoadFontEx("assets/JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
 
   while(!WindowShouldClose())
     {
