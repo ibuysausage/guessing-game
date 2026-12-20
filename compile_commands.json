@@ -9,9 +9,7 @@
       "-std=c99",
       "-Wall",
       "-Wextra",
-      "-g",
-      "-I",
-      "./raylib-6.2/src/"
+      "-g"
     ],
     "directory": "/home/byte/guessing",
     "output": "guess"
@@ -26,9 +24,22 @@
       "-std=c99",
       "-Wall",
       "-Wextra",
-      "-g",
-      "-I",
-      "./raylib-6.2/src/"
+      "-g"
+    ],
+    "directory": "/home/byte/guessing",
+    "output": "guess"
+  },
+  {
+    "file": "src/functions.h",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-o",
+      "guess",
+      "src/functions.h",
+      "-std=c99",
+      "-Wall",
+      "-Wextra",
+      "-g"
     ],
     "directory": "/home/byte/guessing",
     "output": "guess"
@@ -43,9 +54,22 @@
       "-std=c99",
       "-Wall",
       "-Wextra",
-      "-g",
-      "-I",
-      "./raylib-6.2/src/"
+      "-g"
+    ],
+    "directory": "/home/byte/guessing",
+    "output": "guess"
+  },
+  {
+    "file": "src/catppuccin.h",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-o",
+      "guess",
+      "src/catppuccin.h",
+      "-std=c99",
+      "-Wall",
+      "-Wextra",
+      "-g"
     ],
     "directory": "/home/byte/guessing",
     "output": "guess"
