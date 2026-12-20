@@ -19,24 +19,13 @@
     in
       pkgs.mkShell {
         packages = [
-          pkgs.libGL
-
-          # X11 dependencies
-          pkgs.libx11
-          pkgs.libx11.dev
-          pkgs.libxcursor
-          pkgs.libxi
-          pkgs.libxinerama
-          pkgs.libxrandr
-
           pkgs.gcc
           pkgs.gnumake
           pkgs.bear
           pkgs.pkg-config
-
-          # Uncomment the line below if you want to build Raylib with web support
-          # pkgs.emscripten
         ];
+        nativeBuildInputs = [pkgs.raylib];
+        buildInputs = [pkgs.raylib];
 
         # Audio dependencies
         LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [pkgs.alsa-lib];
