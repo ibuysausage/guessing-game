@@ -1,7 +1,6 @@
-CC = gcc
-CFLAGS = -std=c99 -Wall -Werror -Wextra -g
-LDLIBS = $(shell pkg-config --libs raylib)
-CFLAGS += $(shell pkg-config --cflags raylib)
+CC := gcc
+CFLAGS := -std=c99 -Wall -Werror -Wextra -g $(shell pkg-config --cflags raylib)
+LDLIBS := $(shell pkg-config --libs raylib)
 
 FILES = guess
 
