@@ -1,5 +1,4 @@
 .direnv/
 .cache/
-raylib-6.2/
 guess
 compile_commands.json
