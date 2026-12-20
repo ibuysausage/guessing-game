@@ -1,11 +1,11 @@
 [
   {
-    "file": "main.c",
+    "file": "src/main.c",
     "arguments": [
       "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
       "-o",
       "guess",
-      "main.c",
+      "src/main.c",
       "-std=c99",
       "-Wall",
       "-Wextra",
@@ -17,12 +17,12 @@
     "output": "guess"
   },
   {
-    "file": "functions.c",
+    "file": "src/functions.c",
     "arguments": [
       "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
       "-o",
       "guess",
-      "functions.c",
+      "src/functions.c",
       "-std=c99",
       "-Wall",
       "-Wextra",
@@ -34,12 +34,12 @@
     "output": "guess"
   },
   {
-    "file": "catppuccin.c",
+    "file": "src/catppuccin.c",
     "arguments": [
       "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
       "-o",
       "guess",
-      "catppuccin.c",
+      "src/catppuccin.c",
       "-std=c99",
       "-Wall",
       "-Wextra",

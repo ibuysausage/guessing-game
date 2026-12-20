@@ -10,5 +10,5 @@ all: $(FILES)
 clean:
 	rm -rf $(FILES)
 
-guess: main.c functions.c functions.h catppuccin.c catppuccin.h
-	$(CC) -o guess main.c functions.c catppuccin.c $(CFLAGS) -I $(RAYLIB) -L $(RAYLIB) -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+guess: src/main.c src/functions.c src/functions.h src/catppuccin.c src/catppuccin.h
+	$(CC) -o guess src/main.c src/functions.c src/catppuccin.c $(CFLAGS) -I $(RAYLIB) -L $(RAYLIB) -lraylib -lGL -lm -lpthread -ldl -lrt -lX11

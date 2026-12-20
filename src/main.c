@@ -94,7 +94,7 @@ int main(void)
   RangePromptMax.fsize = 45;
   RangePromptMax.text = "Input Range(max):";
 
-  fontTtf = LoadFontEx("assets/JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
+  fontTtf = LoadFontEx("resources/JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
 
   while(!WindowShouldClose())
     {
