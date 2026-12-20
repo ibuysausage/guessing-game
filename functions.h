@@ -12,8 +12,6 @@ typedef struct Text
   Color color;
 } Text;
 
-extern struct Text;
-
 // Random Number seeded min, max
 int randNum(unsigned int min, unsigned int max);
 

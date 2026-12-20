@@ -23,8 +23,8 @@ unsigned int letterCount = 0;
 unsigned int rangeCount = 0;
 int screenWidth = 550;
 int screenHeight = 550;
-int minInt;
-int maxInt;
+int min;
+int max;
 char input[MAX_LETTER_COUNT + 1] = "\0";
 char rangeInput[MAX_LETTER_COUNT + 1] = "\0";
 char buf[2048];
@@ -44,7 +44,6 @@ Text RangeMin;
 Text RangeMax;
 Text RangePromptMin;
 Text RangePromptMax;
-
 FILE *attemptStream;
 
 int main(void)
@@ -103,79 +102,115 @@ int main(void)
       screenHeight = GetScreenHeight();
 
       int key = GetCharPressed();
-      while(key > 0 && !askRangeMin && !askRangeMax)
+      if(askRangeMin || askRangeMax)
         {
-          if(key >= 48 && key <= 57 && letterCount < MAX_LETTER_COUNT
-             && win == false)
+          while(key > 0)
             {
-              input[letterCount] = (char)key;
-              input[letterCount + 1] = '\0';
-              letterCount++;
-            }
-
-          key = GetCharPressed();
-        }
-
-      if(IsKeyPressed(KEY_BACKSPACE) && !askRangeMin && !askRangeMax)
-        {
-          if(letterCount != 0)
-            {
-              letterCount--;
-              input[letterCount] = '\0';
-            }
-        }
-
-      if(IsKeyPressed(KEY_ENTER) && !askRangeMin && !askRangeMax)
-        {
-          guess = strtol(input, &endptr, 10);
-
-          if(guess > num)
-            {
-              Prompt.text = "Too High!";
-              Prompt.color = CTP_RED;
-              attempts++;
-            }
-          else if(guess < num && guess != 0)
-            {
-              Prompt.text = "Too Low!";
-              Prompt.color = CTP_YELLOW;
-              attempts++;
-            }
-          else if(guess == num)
-            {
-              Prompt.text = "You Win!";
-              Prompt.color = CTP_GREEN;
-              win = true;
-              attempts++;
-
-              FILE *attemptStream;
-              const char *home = getenv("HOME");
-              char path[50];
-              sprintf(path, "%s/.cache/guess-low.txt", home);
-
-              if(access(path, F_OK) == 0)
+              if(key >= 48 && key <= 57 && rangeCount < MAX_LETTER_COUNT)
                 {
-                  attemptStream = fopen(path, "r");
-                  fgets(buf, sizeof(buf), attemptStream);
-                  attemptsLow = strtol(buf, &endptr, 10);
-                  fclose(attemptStream);
+                  rangeInput[rangeCount] = (char)key;
+                  rangeInput[rangeCount + 1] = '\0';
+                  rangeCount++;
+                }
+              key = GetCharPressed();
+            }
+
+          if(IsKeyPressed(KEY_BACKSPACE) && rangeCount > 0)
+            rangeInput[--rangeCount] = '\0';
+
+          RangeMin.text = rangeInput;
+          RangeMax.text = rangeInput;
+
+          if(IsKeyPressed(KEY_ENTER) && rangeCount > 0)
+            {
+              if(askRangeMin)
+                {
+                  min = strtol(rangeInput, &endptr, 10);
+                  RangeMin.text = rangeInput;
+                  askRangeMin = false;
+                  askRangeMax = true;
+                }
+              else if(askRangeMax)
+                {
+                  max = strtol(rangeInput, &endptr, 10);
+                  RangeMax.text = rangeInput;
+                  askRangeMax = false;
                 }
 
-              if(attempts < attemptsLow)
-                {
-                  attemptsLow = attempts;
-                  Attempts.color = CTP_MAUVE;
-                  saveLow();
-                }
-            }
-          else
-            {
-              Prompt.text = "Guess!";
-              Prompt.color = CTP_MAUVE;
+              rangeInput[0] = '\0';
+              rangeCount = 0;
             }
 
-          input[0] = '\0';
-          letterCount = 0;
+          num = randNum(min, max);
+        }
+      else
+        {
+          while(key > 0)
+            {
+              if(key >= 48 && key <= 57 && letterCount < MAX_LETTER_COUNT)
+                {
+                  input[letterCount] = (char)key;
+                  input[letterCount + 1] = '\0';
+                  letterCount++;
+                }
+              key = GetCharPressed();
+            }
+
+          if(IsKeyPressed(KEY_BACKSPACE) && letterCount > 0)
+            input[--letterCount] = '\0';
+
+          if(IsKeyPressed(KEY_ENTER))
+            {
+              guess = strtol(input, &endptr, 10);
+
+              if(guess > num)
+                {
+                  Prompt.text = "Too High!";
+                  Prompt.color = CTP_RED;
+                  attempts++;
+                }
+              else if(guess < num && guess != 0)
+                {
+                  Prompt.text = "Too Low!";
+                  Prompt.color = CTP_YELLOW;
+                  attempts++;
+                }
+              else if(guess == num)
+                {
+                  Prompt.text = "You Win!";
+                  Prompt.color = CTP_GREEN;
+                  win = true;
+                  attempts++;
+
+                  FILE *attemptStream;
+                  const char *home = getenv("HOME");
+                  char path[50];
+                  sprintf(path, "%s/.cache/guess-low.txt", home);
+
+                  if(access(path, F_OK) == 0)
+                    {
+                      attemptStream = fopen(path, "r");
+                      fgets(buf, sizeof(buf), attemptStream);
+                      attemptsLow = strtol(buf, &endptr, 10);
+                      fclose(attemptStream);
+                    }
+
+                  if(attempts < attemptsLow)
+                    {
+                      attemptsLow = attempts;
+                      Attempts.color = CTP_MAUVE;
+                      saveLow();
+                    }
+                }
+              else
+                {
+                  Prompt.text = "Guess!";
+                  Prompt.color = CTP_MAUVE;
+                }
+
+              input[0] = '\0';
+              letterCount = 0;
+            }
         }
 
       sprintf(buf, "Attempts: %d", attempts);
