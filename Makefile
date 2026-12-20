@@ -4,6 +4,8 @@ LDLIBS := $(shell pkg-config --libs raylib)
 
 FILES = guess
 
+.PHONY: clean
+
 all: $(FILES)
 
 clean:
