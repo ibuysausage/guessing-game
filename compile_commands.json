@@ -8,8 +8,10 @@
       "src/main.c",
       "-std=c99",
       "-Wall",
+      "-Werror",
       "-Wextra",
-      "-g"
+      "-g",
+      "-I/nix/store/0zvyr3rl9ipcvvp2rfll7r664nhdi2v4-raylib-6.2/include"
     ],
     "directory": "/home/byte/guessing",
     "output": "guess"
@@ -23,8 +25,10 @@
       "src/functions.c",
       "-std=c99",
       "-Wall",
+      "-Werror",
       "-Wextra",
-      "-g"
+      "-g",
+      "-I/nix/store/0zvyr3rl9ipcvvp2rfll7r664nhdi2v4-raylib-6.2/include"
     ],
     "directory": "/home/byte/guessing",
     "output": "guess"
@@ -38,8 +42,10 @@
       "src/functions.h",
       "-std=c99",
       "-Wall",
+      "-Werror",
       "-Wextra",
-      "-g"
+      "-g",
+      "-I/nix/store/0zvyr3rl9ipcvvp2rfll7r664nhdi2v4-raylib-6.2/include"
     ],
     "directory": "/home/byte/guessing",
     "output": "guess"
@@ -53,8 +59,10 @@
       "src/catppuccin.c",
       "-std=c99",
       "-Wall",
+      "-Werror",
       "-Wextra",
-      "-g"
+      "-g",
+      "-I/nix/store/0zvyr3rl9ipcvvp2rfll7r664nhdi2v4-raylib-6.2/include"
     ],
     "directory": "/home/byte/guessing",
     "output": "guess"
@@ -68,8 +76,10 @@
       "src/catppuccin.h",
       "-std=c99",
       "-Wall",
+      "-Werror",
       "-Wextra",
-      "-g"
+      "-g",
+      "-I/nix/store/0zvyr3rl9ipcvvp2rfll7r664nhdi2v4-raylib-6.2/include"
     ],
     "directory": "/home/byte/guessing",
     "output": "guess"

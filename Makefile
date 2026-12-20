@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -std=c99 -Wall -Wextra -g
+CFLAGS = -std=c99 -Wall -Werror -Wextra -g
 LDLIBS = $(shell pkg-config --libs raylib)
 CFLAGS += $(shell pkg-config --cflags raylib)
 

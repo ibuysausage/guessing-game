@@ -190,7 +190,8 @@ int main(void)
                   if(access(path, F_OK) == 0)
                     {
                       attemptStream = fopen(path, "r");
-                      fgets(buf, sizeof(buf), attemptStream);
+                      if(fgets(buf, sizeof(buf), attemptStream) == NULL)
+                        exit(1);
                       attemptsLow = strtol(buf, &endptr, 10);
                       fclose(attemptStream);
                     }
