@@ -4,9 +4,9 @@
 #include "functions.h"
 #include "raylib.h"
 #include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <unistd.h>
 
 #define MAX_LETTER_COUNT 3
@@ -23,13 +23,16 @@ unsigned int letterCount = 0;
 unsigned int rangeCount = 0;
 int screenWidth = 550;
 int screenHeight = 550;
+int minInt;
+int maxInt;
 char input[MAX_LETTER_COUNT + 1] = "\0";
-char rangeInput[11];
+char rangeInput[MAX_LETTER_COUNT + 1] = "\0";
 char buf[2048];
 char buf1[2048];
 bool mouseOnText = false;
 bool win = false;
-bool askRange = true;
+bool askRangeMin = false;
+bool askRangeMax = false;
 Rectangle inputBox;
 Font fontTtf;
 Text Prompt;
@@ -37,8 +40,10 @@ Text Input;
 Text Replay;
 Text AttemptsLow;
 Text Attempts;
-Text Range;
-Text RangePrompt;
+Text RangeMin;
+Text RangeMax;
+Text RangePromptMin;
+Text RangePromptMax;
 
 FILE *attemptStream;
 
@@ -74,13 +79,21 @@ int main(void)
   AttemptsLow.fsize = 45;
   AttemptsLow.offsetY = -50;
 
-  Range.color = CTP_MAUVE;
-  Range.fsize = 45;
-  Range.offsetY = 50;
+  RangeMin.color = CTP_MAUVE;
+  RangeMin.fsize = 45;
+  RangeMin.offsetY = 50;
 
-  RangePrompt.color = CTP_MAUVE;
-  RangePrompt.fsize = 45;
-  RangePrompt.text = "Input Range(min-max):";
+  RangeMax.color = CTP_MAUVE;
+  RangeMax.fsize = 45;
+  RangeMax.offsetY = 50;
+
+  RangePromptMin.color = CTP_MAUVE;
+  RangePromptMin.fsize = 45;
+  RangePromptMin.text = "Input Range(min):";
+
+  RangePromptMax.color = CTP_MAUVE;
+  RangePromptMax.fsize = 45;
+  RangePromptMax.text = "Input Range(max):";
 
   fontTtf = LoadFontEx("assets/JetBrainsMonoNerdFont-Regular.ttf", Prompt.fsize, NULL, 0);
 
@@ -90,36 +103,7 @@ int main(void)
       screenHeight = GetScreenHeight();
 
       int key = GetCharPressed();
-
-      while(key > 0 && askRange)
-        {
-          if(rangeCount < 10)
-            {
-              rangeInput[rangeCount] = (char)key;
-              rangeInput[rangeCount + 1] = '\0';
-              rangeCount++;
-            }
-
-          key = GetCharPressed();
-        }
-
-      if(IsKeyPressed(KEY_BACKSPACE))
-        {
-          if(rangeCount != 0)
-            {
-              rangeCount--;
-              rangeInput[rangeCount] = '\0';
-            }
-        }
-
-      Range.text = rangeInput;
-
-      if(IsKeyPressed(KEY_ENTER))
-        {
-          askRange = false;
-        }
-
-      while(key > 0 && !askRange)
+      while(key > 0 && !askRangeMin && !askRangeMax)
         {
           if(key >= 48 && key <= 57 && letterCount < MAX_LETTER_COUNT
              && win == false)
@@ -132,7 +116,7 @@ int main(void)
           key = GetCharPressed();
         }
 
-      if(IsKeyPressed(KEY_BACKSPACE))
+      if(IsKeyPressed(KEY_BACKSPACE) && !askRangeMin && !askRangeMax)
         {
           if(letterCount != 0)
             {
@@ -141,7 +125,7 @@ int main(void)
             }
         }
 
-      if(IsKeyPressed(KEY_ENTER))
+      if(IsKeyPressed(KEY_ENTER) && !askRangeMin && !askRangeMax)
         {
           guess = strtol(input, &endptr, 10);
 
@@ -251,8 +235,10 @@ void runCenterText(void)
   centerText(Attempts.text, &Attempts);
   centerText(AttemptsLow.text, &AttemptsLow);
   centerText(Prompt.text, &Prompt);
-  centerText(Range.text, &Range);
-  centerText(RangePrompt.text, &RangePrompt);
+  centerText(RangeMin.text, &RangeMin);
+  centerText(RangeMax.text, &RangeMax);
+  centerText(RangePromptMin.text, &RangePromptMin);
+  centerText(RangePromptMax.text, &RangePromptMax);
 
   centerText(input, &Input);
   Input.pos.x = inputBox.x + (inputBox.width / 2.0f - Input.width / 2.0f);
@@ -270,10 +256,15 @@ void draw(void)
   ClearBackground(CTP_MANTLE);
   runCenterText();
 
-  if(askRange)
+  if(askRangeMin)
     {
-      DrawTextEx(fontTtf, RangePrompt.text, RangePrompt.pos, RangePrompt.fsize, 0, RangePrompt.color);
-      DrawTextEx(fontTtf, Range.text, Range.pos, Range.fsize, 0, Range.color);
+      DrawTextEx(fontTtf, RangePromptMin.text, RangePromptMin.pos, RangePromptMin.fsize, 0, RangePromptMin.color);
+      DrawTextEx(fontTtf, RangeMin.text, RangeMin.pos, RangeMin.fsize, 0, RangeMin.color);
+    }
+  else if(askRangeMax)
+    {
+      DrawTextEx(fontTtf, RangePromptMax.text, RangePromptMax.pos, RangePromptMax.fsize, 0, RangePromptMax.color);
+      DrawTextEx(fontTtf, RangeMax.text, RangeMax.pos, RangeMax.fsize, 0, RangeMax.color);
     }
   else
     {
