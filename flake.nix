@@ -13,9 +13,7 @@
     system = "x86_64-linux";
   in {
     devShells."${system}".default = let
-      pkgs = import nixpkgs {
-        inherit system;
-      };
+      pkgs = import nixpkgs {inherit system;};
     in
       pkgs.mkShell {
         packages = [
@@ -24,6 +22,7 @@
           pkgs.bear
           pkgs.pkg-config
         ];
+
         nativeBuildInputs = [pkgs.raylib];
         buildInputs = [pkgs.raylib];
 
