@@ -12,4 +12,4 @@ clean:
 	rm -rf $(FILES)
 
 guess: src/main.c src/functions.c src/functions.h src/catppuccin.c src/catppuccin.h
-	$(CC) -o $@ $^  $(CFLAGS) $(LDLIBS)
+	$(CC) -o $@ $^ $(CFLAGS) $(LDLIBS)
